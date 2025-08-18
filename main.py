@@ -6,7 +6,7 @@ from api.comment_api.main import comment_router
 from api.post_api.main import post_router
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
-from db.postservice import get_all_posts_db
+from db.postservice import get_all_posts_db, get_exact_post_db
 from db.userservice import get_all_or_exact_user_db
 
 templates = Jinja2Templates(directory="templates")
@@ -24,10 +24,25 @@ app.include_router(comment_router)
 @app.get("/", response_class=HTMLResponse)
 async def main(request: Request):
     all_posts = get_all_posts_db()
-
+    # all_posts_users = []
+    # # [{"id": 1, "user": {}}, {}]
+    # for post in all_posts:
+    #     user = get_all_or_exact_user_db(post.user_id)
+    #     if user:
+    #         all_posts_users.append({"post": post, "user": user})
+    #         print(all_posts_users)
+    #  [{post: "id": 1, "main_text": "sdf", "user": {}}, {}]
+    # {post: "id": 1, "main_text": "sdf", "user": {}}
 
     return templates.TemplateResponse(request=request, name="index.html",
                                       context={"posts": all_posts})
+
+
+@app.get("/{post_id}", response_class=HTMLResponse)
+async def exact_product_html(request: Request, post_id: int):
+    exact_post = get_exact_post_db(post_id)
+    return templates.TemplateResponse(request, name="exact_post.html",
+                                      context={"post": exact_post})
 
     # uvicorn main:app --reload --port 2343
     # pip install python-multipart
